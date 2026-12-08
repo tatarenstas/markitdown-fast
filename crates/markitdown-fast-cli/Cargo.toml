@@ -1,0 +1,19 @@
+[package]
+name = "markitdown-fast-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "CLI and built-in MCP server for markitdown-fast."
+
+[[bin]]
+name = "markitdown-fast"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true }
+markitdown-fast-core = { path = "../markitdown-fast-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+walkdir = { workspace = true }

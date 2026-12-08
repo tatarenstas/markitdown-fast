@@ -1,0 +1,16 @@
+[package]
+name = "markitdown-fast-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "PyO3 Python bindings for markitdown-fast."
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+markitdown-fast-core = { path = "../markitdown-fast-core" }
+pyo3 = { workspace = true }
