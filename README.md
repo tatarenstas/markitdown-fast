@@ -1,12 +1,17 @@
 # markitdown-fast
 
 [![CI](https://github.com/tatarenstas/markitdown-fast/actions/workflows/ci.yml/badge.svg)](https://github.com/tatarenstas/markitdown-fast/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/markitdown-fast.svg)](https://pypi.org/project/markitdown-fast/)
+[![PyPI](https://img.shields.io/pypi/v/markitdown-fast)](https://pypi.org/project/markitdown-fast/)
+[![Python Versions](https://img.shields.io/pypi/pyversions/markitdown-fast)](https://pypi.org/project/markitdown-fast/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Blazing-fast, pure-Rust drop-in replacement for [Microsoft MarkItDown](https://github.com/microsoft/markitdown).**
 
 Convert PDF, DOCX, PPTX, XLSX, XLS, ODS, HTML, EPUB, CSV, TSV, JSON, XML, YAML, and ZIP archives into clean, LLM-ready Markdown — **50x–960x faster**, with **zero Python runtime dependencies**, native multi-core batch processing, a single-binary CLI, and a built-in **MCP server**.
+
+<p align="center">
+  <img src="assets/benchmark.svg" alt="markitdown-fast vs microsoft/markitdown benchmark chart" width="100%">
+</p>
 
 ---
 
@@ -52,6 +57,16 @@ Reproduce on your own machine:
 ```bash
 python benchmarks/bench_vs_markitdown.py
 ```
+
+### Why is it up to 967x faster on DOCX?
+
+In `microsoft/markitdown`, converting a `.docx` runs four heavy Python stages in sequence:
+1. **Magika (ONNX Runtime)** neural file-type detection,
+2. **`mammoth`** (builds a full Python DOM from OOXML and renders intermediate HTML),
+3. **`BeautifulSoup4`** (re-parses that HTML into a *second* Python DOM tree),
+4. **`markdownify`** (walks the DOM in pure Python with regexes).
+
+`markitdown-fast` skips the intermediate HTML and DOM entirely: it sniffs magic bytes in nanoseconds, decompresses `word/document.xml` in native Rust (`zlib-rs`), and streams directly to Markdown in a single linear pass with `quick-xml`.
 
 ---
 
@@ -165,6 +180,13 @@ Add it to Claude Desktop, Cursor, Claude Code, or any MCP client:
 | **Text** | Markdown (`.md`), Plain text (`.txt`, logs, source files) | Pass-through & title extraction |
 
 Format detection supports extension hints, MIME types, and **magic-byte sniffing** (including inspecting OOXML / EPUB / ODS containers without extensions).
+
+### Current Scope & Roadmap
+
+`markitdown-fast` focuses on fast, local, deterministic document extraction for RAG and agent pipelines. Compared to `markitdown[all]`, the following multimodal/network features are **not yet included** (planned for upcoming releases):
+- OCR for image-only / scanned PDFs and image captioning via external Vision LLMs
+- Audio transcription (`.mp3` / `.wav`) and YouTube transcript fetching
+- Remote URL fetching directly inside `convert("https://...")`
 
 ---
 
